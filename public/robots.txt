@@ -1,4 +1,4 @@
 User-agent: *
 Allow: /
 
-Sitemap: https://chuckis.github.io/portfolio/sitemap-index.xml
+Sitemap: https://isnovazasvoe.site/sitemap-index.xml
