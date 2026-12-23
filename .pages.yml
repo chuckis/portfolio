@@ -1,0 +1,174 @@
+media:
+  input: src/content/uploads
+  output: ../uploads
+
+content:
+  - name: works
+    label: "Изделия"
+    type: collection
+    path: src/content/works
+    filename: "{primary}.md"
+    view:
+      fields: [cover, title, category, date, draft]
+      primary: title
+      sort: [date, title]
+      default:
+        sort: date
+        order: desc
+    fields:
+      - name: title
+        label: "Название"
+        type: string
+        required: true
+      - name: cover
+        label: "Главное фото"
+        type: image
+        required: true
+        options:
+          extensions: [jpg, jpeg, png, webp, avif]
+      - name: embed
+        label: "3D-вьюер iJewel (код вставки или HTTPS-ссылка)"
+        type: string
+        required: false
+        description: "Можно вставить стандартный код <iframe> от iJewel целиком или только HTTPS-ссылку с ijewel.design / ijewel3d.com. Из кода сайт возьмёт только адрес и загрузит 3D после нажатия кнопки «Смотреть в 3D»."
+      - name: date
+        label: "Дата"
+        type: date
+        required: true
+        options:
+          format: "yyyy-MM-dd"
+      - name: category
+        label: "Категория"
+        type: select
+        required: false
+        options:
+          values:
+            - { value: "rings", label: "Кольца" }
+            - { value: "earrings", label: "Серьги" }
+            - { value: "pendants", label: "Подвески" }
+            - { value: "bracelets", label: "Браслеты" }
+            - { value: "other", label: "Другое" }
+      - name: materials
+        label: "Материалы"
+        type: string
+        required: false
+        description: "Например: серебро 925, топаз"
+      - name: gallery
+        label: "Галерея (дополнительные фото)"
+        type: image
+        required: false
+        list: true
+        options:
+          extensions: [jpg, jpeg, png, webp, avif]
+      - name: draft
+        label: "Черновик (не публиковать)"
+        type: boolean
+        default: false
+      - name: body
+        label: "Описание"
+        type: rich-text
+
+  - name: blog
+    label: "Блог"
+    type: collection
+    path: src/content/blog
+    filename: "{primary}.md"
+    view:
+      fields: [title, date, draft]
+      primary: title
+      sort: [date, title]
+      default:
+        sort: date
+        order: desc
+    fields:
+      - name: title
+        label: "Заголовок"
+        type: string
+        required: true
+      - name: date
+        label: "Дата"
+        type: date
+        required: true
+        options:
+          format: "yyyy-MM-dd"
+      - name: cover
+        label: "Обложка (необязательно)"
+        type: image
+        required: false
+        options:
+          extensions: [jpg, jpeg, png, webp, avif]
+      - name: coverAlt
+        label: "Описание обложки (alt)"
+        type: string
+        required: false
+      - name: draft
+        label: "Черновик (не публиковать)"
+        type: boolean
+        default: false
+      - name: body
+        label: "Текст записи"
+        type: rich-text
+
+  - name: about
+    label: "Страница «О мастере»"
+    type: file
+    path: src/content/pages/about.md
+    fields:
+      - name: title
+        label: "Заголовок страницы"
+        type: string
+        required: true
+      - name: description
+        label: "SEO-описание (коротко)"
+        type: text
+        required: false
+      - name: body
+        label: "Текст о мастере"
+        type: rich-text
+
+  - name: site_settings
+    label: "Настройки сайта"
+    type: file
+    path: src/content/settings/site.json
+    fields:
+      - name: siteName
+        label: "Название мастерской / сайта"
+        type: string
+        required: true
+      - name: siteDescription
+        label: "Описание сайта (для SEO)"
+        type: text
+        required: true
+      - name: authorName
+        label: "Имя мастера"
+        type: string
+        required: true
+      - name: authorRole
+        label: "Роль / подпись (например: Ювелир)"
+        type: string
+        required: false
+      - name: contactHint
+        label: "Контакт для связи (подсказка)"
+        type: string
+        required: false
+      - name: heroTitle
+        label: "Заголовок на главной"
+        type: string
+        required: true
+      - name: heroText
+        label: "Текст на главной (пара строк о себе)"
+        type: text
+        required: true
+      - name: aboutLead
+        label: "Короткое вступление (доп.)"
+        type: text
+        required: false
+      - name: footerNote
+        label: "Подпись в подвале"
+        type: string
+        required: false
+      - name: blogEnabled
+        label: "Включить раздел блога"
+        type: boolean
+        default: false
+        description: "Один флаг: включает пункт меню и страницы /blog/."

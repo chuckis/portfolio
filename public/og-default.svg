@@ -1,0 +1,18 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="630" viewBox="0 0 1200 630">
+  <defs>
+    <style>
+      .bg { fill: #f7f4f0; }
+      .line { stroke: #d8cdc0; stroke-width: 1; fill: none; }
+      .mark { stroke: #8a6a4f; stroke-width: 1.5; fill: none; }
+      .title { font: 52px Georgia, 'Times New Roman', serif; fill: #2a2622; }
+      .sub { font: 20px Arial, sans-serif; fill: #6f6860; letter-spacing: 2px; }
+    </style>
+  </defs>
+  <rect class="bg" width="1200" height="630"/>
+  <rect class="line" x="40" y="40" width="1120" height="550"/>
+  <circle class="mark" cx="600" cy="250" r="52"/>
+  <path class="mark" d="M568 292 L600 332 L632 292" />
+  <circle cx="600" cy="250" r="10" fill="#8a6a4f" opacity="0.25"/>
+  <text class="title" x="600" y="430" text-anchor="middle">???????? ???????? ??????????</text>
+  <text class="sub" x="600" y="475" text-anchor="middle">????????? ??????? ?????? ??????</text>
+</svg>

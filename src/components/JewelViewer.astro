@@ -1,0 +1,89 @@
+---
+import { ru } from '../i18n/ru';
+
+interface Props {
+  embed: string;
+  title: string;
+}
+
+const { embed, title } = Astro.props;
+const viewerTitle = ru.work.viewerTitle + ': ' + title;
+---
+<div class="jewel-viewer" data-jewel-viewer>
+  <div class="viewer-actions">
+    <button
+      type="button"
+      class="button button-secondary viewer-toggle"
+      data-viewer-toggle
+      data-embed={embed}
+      data-title={viewerTitle}
+      data-label-show={ru.work.view3d}
+      data-label-hide={ru.work.hide3d}
+      aria-expanded="false"
+    >
+      <span class="viewer-toggle-icon" aria-hidden="true">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none"><path d="M12 2l2.5 5 5.5.8-4 3.9.9 5.6-4.9-2.6L7.1 17.3 8 11.7 4 7.8 9.5 7z" stroke="currentColor" stroke-width="1.4" stroke-linejoin="round"/></svg>
+      </span>
+      <span data-viewer-label>{ru.work.view3d}</span>
+    </button>
+    <p class="viewer-note muted small">3D-модель загрузится только после нажатия кнопки.</p>
+  </div>
+  <div class="viewer-frame-wrap" data-viewer-frame-wrap hidden>
+    <!-- iframe создаётся по клику, чтобы до нажатия не было запросов к iJewel -->
+  </div>
+</div>
+
+<script>
+  import { ru } from '../i18n/ru';
+
+  const viewers = document.querySelectorAll<HTMLElement>('[data-jewel-viewer]');
+  viewers.forEach((viewer, index) => {
+    const btn = viewer.querySelector<HTMLButtonElement>('[data-viewer-toggle]');
+    const wrap = viewer.querySelector<HTMLElement>('[data-viewer-frame-wrap]');
+    const label = viewer.querySelector<HTMLElement>('[data-viewer-label]');
+    if (!btn || !wrap || !label) return;
+
+    const frameId = 'jewel-frame-' + index;
+    wrap.id = frameId;
+    btn.setAttribute('aria-controls', frameId);
+
+    btn.addEventListener('click', () => {
+      const expanded = btn.getAttribute('aria-expanded') === 'true';
+      const show = btn.dataset.labelShow || ru.work.view3d;
+      const hide = btn.dataset.labelHide || ru.work.hide3d;
+      if (expanded) {
+        wrap.hidden = true;
+        wrap.innerHTML = '';
+        btn.setAttribute('aria-expanded', 'false');
+        label.textContent = show;
+        return;
+      }
+
+      const embed = btn.dataset.embed;
+      const title = btn.dataset.title || ru.work.viewerTitle;
+      if (!embed) return;
+
+      const iframe = document.createElement('iframe');
+      iframe.src = embed;
+      iframe.title = title;
+      iframe.className = 'jewel-iframe';
+      // Атрибуты соответствуют стандартному коду вставки iJewel (размеры задаёт адаптивный CSS).
+      iframe.setAttribute('frameborder', '0');
+      iframe.setAttribute('allow', 'camera; autoplay; clipboard-write; fullscreen; xr-spatial-tracking; web-share');
+      iframe.setAttribute('allowfullscreen', '');
+      iframe.setAttribute('webkitallowfullscreen', 'true');
+      iframe.setAttribute('mozallowfullscreen', 'true');
+      iframe.setAttribute('xr-spatial-tracking', '');
+      iframe.setAttribute('execution-while-out-of-viewport', '');
+      iframe.setAttribute('execution-while-not-rendered', '');
+      iframe.loading = 'lazy';
+      iframe.referrerPolicy = 'strict-origin-when-cross-origin';
+
+      wrap.innerHTML = '';
+      wrap.appendChild(iframe);
+      wrap.hidden = false;
+      btn.setAttribute('aria-expanded', 'true');
+      label.textContent = hide;
+    });
+  });
+</script>

@@ -1,0 +1,35 @@
+---
+import { Image } from 'astro:assets';
+import type { CollectionEntry } from 'astro:content';
+import { getUi } from '../i18n';
+import { categoryLabel } from '../lib/categories';
+import { slugify } from '../lib/slug';
+
+interface Props {
+  work: CollectionEntry<'works'>;
+}
+
+const { work } = Astro.props;
+const ui = getUi();
+const label = categoryLabel(work.data.category, ui);
+---
+<article class="work-card">
+  <a class="work-card-link" href={`/works/${slugify(work.id)}/`}>
+    <div class="work-card-media">
+      <Image
+        src={work.data.cover}
+        alt={work.data.title}
+        widths={[360, 540, 720, 960]}
+        sizes="(max-width: 640px) 100vw, (max-width: 1100px) 50vw, 33vw"
+        loading="lazy"
+        decoding="async"
+        class="work-card-image"
+      />
+    </div>
+    <div class="work-card-body">
+      {label && <p class="work-card-category">{label}</p>}
+      <h3 class="work-card-title">{work.data.title}</h3>
+      {work.data.materials && <p class="work-card-materials">{work.data.materials}</p>}
+    </div>
+  </a>
+</article>

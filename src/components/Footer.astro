@@ -1,0 +1,30 @@
+---
+import { settings } from '../lib/settings';
+import { ru } from '../i18n/ru';
+
+const year = new Date().getFullYear();
+const links = [
+  { href: '/', label: ru.nav.home },
+  { href: '/about/', label: ru.nav.about },
+  { href: '/order/', label: ru.nav.order },
+  ...(settings.blogEnabled ? [{ href: '/blog/', label: ru.nav.blog }] : []),
+];
+---
+<footer class="site-footer">
+  <div class="container footer-inner">
+    <div class="footer-brand">
+      <p class="footer-name">{settings.siteName}</p>
+      <p class="footer-note muted">{settings.footerNote || ru.footer.madeWith}</p>
+    </div>
+    <nav aria-label="Ссылки в подвале">
+      <ul class="footer-links">
+        {links.map((link) => (
+          <li><a class="footer-link" href={link.href}>{link.label}</a></li>
+        ))}
+      </ul>
+    </nav>
+  </div>
+  <div class="container footer-bottom">
+    <p class="muted small">© {year} {settings.authorName}. {ru.footer.rights}</p>
+  </div>
+</footer>

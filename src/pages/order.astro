@@ -1,0 +1,17 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import OrderForm from '../components/OrderForm.astro';
+import { ru } from '../i18n/ru';
+import { settings } from '../lib/settings';
+const description = 'Оставьте заявку на ювелирное изделие — ' + settings.siteName + '.';
+---
+<BaseLayout title={ru.order.title} description={description}>
+  <section class="page-hero container narrow">
+    <p class="eyebrow">{settings.siteName}</p>
+    <h1 class="page-title">{ru.order.title}</h1>
+    <p class="page-lead">{ru.order.subtitle}</p>
+  </section>
+  <section class="container narrow">
+    <OrderForm />
+  </section>
+</BaseLayout>

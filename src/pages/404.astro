@@ -1,0 +1,12 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import { ru } from '../i18n/ru';
+---
+<BaseLayout title={ru.notFound.title} description={ru.notFound.text} noindex={true}>
+  <section class="container not-found">
+    <p class="eyebrow">404</p>
+    <h1 class="page-title">{ru.notFound.title}</h1>
+    <p class="page-lead">{ru.notFound.text}</p>
+    <p><a class="button button-primary" href="/">{ru.notFound.home}</a></p>
+  </section>
+</BaseLayout>

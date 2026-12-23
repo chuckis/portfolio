@@ -1,0 +1,117 @@
+---
+import { siteConfig } from '../site.config';
+import { settings } from '../lib/settings';
+import { ru } from '../i18n/ru';
+---
+<form class="order-form" id="order-form" data-endpoint={siteConfig.formEndpoint} data-key={siteConfig.web3formsAccessKey} novalidate>
+  {!siteConfig.formEndpoint.includes('formspree.io') && (
+    <input type="hidden" name="access_key" value={siteConfig.web3formsAccessKey} />
+  )}
+  <input type="hidden" name="subject" value="Новая заявка с сайта-портфолио" />
+  <input type="hidden" name="from_name" value={settings.siteName} />
+  <input type="checkbox" name="botcheck" class="hp-field" tabindex="-1" autocomplete="off" aria-hidden="true" />
+
+  <div class="field" data-item-field hidden>
+    <label class="label" for="item">{ru.order.itemLabel}</label>
+    <input class="input" id="item" name="item" type="text" readonly />
+  </div>
+
+  <div class="field">
+    <label class="label" for="name">{ru.order.nameLabel} <span class="req" aria-hidden="true">*</span></label>
+    <input class="input" id="name" name="name" type="text" autocomplete="name" required placeholder={ru.order.namePlaceholder} />
+  </div>
+
+  <div class="field">
+    <label class="label" for="contact">{ru.order.contactLabel} <span class="req" aria-hidden="true">*</span></label>
+    <input class="input" id="contact" name="contact" type="text" autocomplete="email" required placeholder={ru.order.contactPlaceholder} />
+    <p class="field-hint muted small">Укажите email, телефон или ник в мессенджере — как вам удобнее.</p>
+  </div>
+
+  <div class="field">
+    <label class="label" for="message">{ru.order.messageLabel}</label>
+    <textarea class="input input-textarea" id="message" name="message" rows="6" placeholder={ru.order.messagePlaceholder}></textarea>
+  </div>
+
+  <p class="form-status" id="form-status" role="status" aria-live="polite"></p>
+
+  <div class="form-actions">
+    <button class="button button-primary" type="submit" id="submit-btn">
+      <span data-submit-label>{ru.order.submit}</span>
+    </button>
+  </div>
+</form>
+
+<script>
+  import { ru } from '../i18n/ru';
+
+  const form = document.getElementById('order-form') as HTMLFormElement | null;
+  const status = document.getElementById('form-status') as HTMLParagraphElement | null;
+  const submitBtn = document.getElementById('submit-btn') as HTMLButtonElement | null;
+  const submitLabel = submitBtn?.querySelector<HTMLElement>('[data-submit-label]');
+  const itemField = form?.querySelector<HTMLElement>('[data-item-field]');
+  const itemInput = form?.querySelector<HTMLInputElement>('#item');
+
+  function setStatus(text: string, type: 'idle' | 'success' | 'error' | 'loading') {
+    if (!status) return;
+    status.textContent = text;
+    status.className = 'form-status is-' + type;
+  }
+
+  // Предзаполнение изделия из параметров ссылки: ?item=...&url=...
+  const params = new URLSearchParams(window.location.search);
+  const item = params.get('item');
+  const url = params.get('url');
+  if (item && itemInput && itemField) {
+    const urlText = url ? (window.location.origin + url) : '';
+    itemInput.value = urlText ? (item + ' — ' + urlText) : item;
+    itemField.hidden = false;
+  }
+
+  form?.addEventListener('submit', async (e) => {
+    e.preventDefault();
+    if (!form || !submitBtn) return;
+
+    if (!form.checkValidity()) {
+      form.reportValidity();
+      return;
+    }
+
+    const endpoint = form.dataset.endpoint || 'https://api.web3forms.com/submit';
+    const key = form.dataset.key || '';
+    if (key.includes('ЗАМЕНИТЕ') || (endpoint.includes('web3forms.com') && !key)) {
+      setStatus(ru.order.configError, 'error');
+      return;
+    }
+
+    submitBtn.disabled = true;
+    if (submitLabel) submitLabel.textContent = ru.order.sending;
+    setStatus(ru.order.sending, 'loading');
+
+    try {
+      const formData = new FormData(form);
+      const response = await fetch(endpoint, {
+        method: 'POST',
+        body: formData,
+        headers: { Accept: 'application/json' },
+      });
+      const result = await response.json().catch(() => ({}));
+      if (response.ok && result.success !== false) {
+        form.reset();
+        if (itemInput && item && itemField) {
+          const urlText = url ? (window.location.origin + url) : '';
+          itemInput.value = urlText ? (item + ' — ' + urlText) : item;
+          itemField.hidden = false;
+        }
+        setStatus(ru.order.success, 'success');
+      } else {
+        const msg = (result && typeof result.message === 'string' && result.message) ? result.message : ru.order.error;
+        setStatus(msg, 'error');
+      }
+    } catch {
+      setStatus(ru.order.error, 'error');
+    } finally {
+      submitBtn.disabled = false;
+      if (submitLabel) submitLabel.textContent = ru.order.submit;
+    }
+  });
+</script>
