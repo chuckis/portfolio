@@ -1,8 +1,9 @@
 ---
 import { settings } from '../lib/settings';
+import { withBase, stripBase } from '../lib/paths';
 import { ru } from '../i18n/ru';
 
-const pathname = Astro.url.pathname;
+const pathname = stripBase(Astro.url.pathname);
 const links = [
   { href: '/', label: ru.nav.home },
   { href: '/about/', label: ru.nav.about },
@@ -17,7 +18,7 @@ function isActive(href: string): boolean {
 ---
 <header class="site-header">
   <div class="container header-inner">
-    <a class="brand" href="/" aria-label={settings.siteName + ' — на главную'}>
+    <a class="brand" href={withBase('/')} aria-label={settings.siteName + ' — на главную'}>
       <span class="brand-mark" aria-hidden="true">◆</span>
       <span class="brand-name">{settings.siteName}</span>
     </a>
@@ -31,7 +32,7 @@ function isActive(href: string): boolean {
       <ul class="nav-list">
         {links.map((link) => (
           <li>
-            <a class:list={['nav-link', { active: isActive(link.href) }]} href={link.href} aria-current={isActive(link.href) ? 'page' : undefined}>
+            <a class:list={['nav-link', { active: isActive(link.href) }]} href={withBase(link.href)} aria-current={isActive(link.href) ? 'page' : undefined}>
               {link.label}
             </a>
           </li>

@@ -1,5 +1,6 @@
 ---
 import BaseLayout from '../layouts/BaseLayout.astro';
+import { withBase } from '../lib/paths';
 import { ru } from '../i18n/ru';
 ---
 <BaseLayout title={ru.notFound.title} description={ru.notFound.text} noindex={true}>
@@ -7,6 +8,6 @@ import { ru } from '../i18n/ru';
     <p class="eyebrow">404</p>
     <h1 class="page-title">{ru.notFound.title}</h1>
     <p class="page-lead">{ru.notFound.text}</p>
-    <p><a class="button button-primary" href="/">{ru.notFound.home}</a></p>
+    <p><a class="button button-primary" href={withBase('/')}>{ru.notFound.home}</a></p>
   </section>
 </BaseLayout>

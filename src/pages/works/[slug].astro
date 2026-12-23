@@ -6,6 +6,7 @@ import BaseLayout from '../../layouts/BaseLayout.astro';
 import JewelViewer from '../../components/JewelViewer.astro';
 import { getUi } from '../../i18n';
 import { categoryLabel } from '../../lib/categories';
+import { withBase } from '../../lib/paths';
 import { slugify } from '../../lib/slug';
 import { getCollection } from 'astro:content';
 
@@ -26,14 +27,15 @@ const { Content } = await render(work);
 const ui = getUi();
 const label = categoryLabel(work.data.category, ui);
 
-const orderUrl = '/order/?item=' + encodeURIComponent(work.data.title) + '&url=' + encodeURIComponent('/works/' + slugify(work.id) + '/');
+const workPath = withBase('/works/' + slugify(work.id) + '/');
+const orderUrl = withBase('/order/') + '?item=' + encodeURIComponent(work.data.title) + '&url=' + encodeURIComponent(workPath);
 const description = work.data.materials
   ? work.data.title + '. ' + work.data.materials
   : work.data.title + ' — авторское ювелирное изделие';
 ---
 <BaseLayout title={work.data.title} description={description} image={work.data.cover.src} type="article">
   <article class="work-page container">
-    <a class="back-link" href="/">{ui.work.backToCatalog}</a>
+    <a class="back-link" href={withBase('/')}>{ui.work.backToCatalog}</a>
 
     <div class="work-layout">
       <div class="work-media">

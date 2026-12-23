@@ -1,5 +1,6 @@
 ---
 import { settings } from '../lib/settings';
+import { withBase } from '../lib/paths';
 import { ru } from '../i18n/ru';
 
 const year = new Date().getFullYear();
@@ -19,7 +20,7 @@ const links = [
     <nav aria-label="Ссылки в подвале">
       <ul class="footer-links">
         {links.map((link) => (
-          <li><a class="footer-link" href={link.href}>{link.label}</a></li>
+          <li><a class="footer-link" href={withBase(link.href)}>{link.label}</a></li>
         ))}
       </ul>
     </nav>

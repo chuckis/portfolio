@@ -4,6 +4,7 @@ import Header from '../components/Header.astro';
 import Footer from '../components/Footer.astro';
 import { siteConfig } from '../site.config';
 import { settings } from '../lib/settings';
+import { withBase } from '../lib/paths';
 import { getUi, localeConfig, defaultLocale } from '../i18n';
 
 interface Props {
@@ -17,7 +18,7 @@ interface Props {
 const {
   title,
   description = settings.siteDescription,
-  image = '/og-default.svg',
+  image = withBase('/og-default.svg'),
   type = 'website',
   noindex = false,
 } = Astro.props;
@@ -28,14 +29,14 @@ const localeMeta = localeConfig[locale];
 
 const canonical = new URL(Astro.url.pathname, Astro.site ?? siteConfig.siteUrl);
 const ogImage = new URL(image, Astro.site ?? siteConfig.siteUrl);
-const fullTitle = title === settings.siteName ? title : title + ' ? ' + settings.siteName;
+const fullTitle = title === settings.siteName ? title : title + ' — ' + settings.siteName;
 ---
 <!doctype html>
 <html lang={localeMeta.lang}>
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <link rel="icon" type="image/svg+xml" href={withBase('/favicon.svg')} />
     <link rel="canonical" href={canonical} />
     <meta name="generator" content={Astro.generator} />
     <title>{fullTitle}</title>

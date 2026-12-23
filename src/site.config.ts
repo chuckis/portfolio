@@ -1,6 +1,6 @@
 export const siteConfig = {
-  // Replace with your real domain (must match astro.config.mjs and public/CNAME).
-  siteUrl: 'https://example.com',
+  // Public site URL. Update when switching to a custom domain root.
+  siteUrl: 'https://chuckis.github.io/portfolio',
 
   // Web3Forms access key for receiving form submissions by email.
   // This is a public static-form key; it is visible in the page HTML by design.

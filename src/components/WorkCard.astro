@@ -3,6 +3,7 @@ import { Image } from 'astro:assets';
 import type { CollectionEntry } from 'astro:content';
 import { getUi } from '../i18n';
 import { categoryLabel } from '../lib/categories';
+import { withBase } from '../lib/paths';
 import { slugify } from '../lib/slug';
 
 interface Props {
@@ -14,7 +15,7 @@ const ui = getUi();
 const label = categoryLabel(work.data.category, ui);
 ---
 <article class="work-card">
-  <a class="work-card-link" href={`/works/${slugify(work.id)}/`}>
+  <a class="work-card-link" href={withBase(`/works/${slugify(work.id)}/`)}>
     <div class="work-card-media">
       <Image
         src={work.data.cover}

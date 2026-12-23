@@ -41,6 +41,7 @@ src/
   lib/
     ijewel.ts                 iJewel URL/iframe validation and normalization
     categories.ts             stable category keys and label lookup
+    paths.ts                  withBase()/stripBase() for GitHub Pages subpath deployment
     settings.ts               typed loader for settings/site.json
     slug.ts                   Cyrillic-to-Latin slug transliteration
   layouts/BaseLayout.astro    HTML shell, SEO/OG, canonical, theme colors
@@ -68,6 +69,7 @@ AGENTS.md                     this file
 - Category values are stable keys (`rings`, `earrings`, `pendants`, `bracelets`, `other`) defined in `src/lib/categories.ts`. Legacy Russian values (`кольца`, etc.) are still accepted and normalized for backward compatibility. CMS displays Russian labels and saves keys.
 - `slugify()` in `src/lib/slug.ts` transliterates Cyrillic entry IDs to Latin slugs. Use it everywhere a work or post URL is built (`getStaticPaths`, `WorkCard`, order link, blog links) so CMS-created Cyrillic filenames still produce clean URLs.
 - CMS field names in `.pages.yml` must match Zod schema keys; `body` maps to the Markdown content below front matter.
+- Deployment on GitHub Pages uses a repo subpath (`base: '/portfolio'` in `astro.config.mjs`, `site: 'https://chuckis.github.io'`). Astro auto-prefixes generated CSS/JS/optimized image URLs and canonical URLs, but **not hardcoded links in templates**. Always wrap internal paths with `withBase()` from `src/lib/paths.ts` (hrefs, favicon, default OG image, `orderUrl` query params) and use `stripBase(Astro.url.pathname)` when comparing active nav links. When switching to a custom domain root, remove `base` and update `site`, `src/site.config.ts` `siteUrl`, `public/robots.txt`, and create `public/CNAME`; `withBase()` then becomes a no-op.
 
 ## iJewel 3D viewer rules (do not break)
 
