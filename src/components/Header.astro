@@ -1,14 +1,22 @@
 ---
-import { settings } from '../lib/settings';
-import { withBase, stripBase } from '../lib/paths';
-import { ru } from '../i18n/ru';
+import { getUi, type Locale } from '../i18n';
+import { getSettings } from '../lib/settings';
+import { localizedPath, stripLocale } from '../lib/paths';
+import LanguageSwitcher from './LanguageSwitcher.astro';
 
-const pathname = stripBase(Astro.url.pathname);
+interface Props {
+  locale: Locale;
+}
+
+const { locale } = Astro.props;
+const ui = getUi(locale);
+const site = getSettings(locale);
+const { path: pathname } = stripLocale(Astro.url.pathname);
 const links = [
-  { href: '/', label: ru.nav.home },
-  { href: '/about/', label: ru.nav.about },
-  { href: '/order/', label: ru.nav.order },
-  ...(settings.blogEnabled ? [{ href: '/blog/', label: ru.nav.blog }] : []),
+  { href: '/', label: ui.nav.home },
+  { href: '/about/', label: ui.nav.about },
+  { href: '/order/', label: ui.nav.order },
+  ...(site.blogEnabled ? [{ href: '/blog/', label: ui.nav.blog }] : []),
 ];
 
 function isActive(href: string): boolean {
@@ -18,33 +26,35 @@ function isActive(href: string): boolean {
 ---
 <header class="site-header">
   <div class="container header-inner">
-    <a class="brand" href={withBase('/')} aria-label={settings.siteName + ' — на главную'}>
+    <a class="brand" href={localizedPath('/', locale)} aria-label={site.siteName + ' — ' + ui.nav.home}>
       <span class="brand-mark" aria-hidden="true">◆</span>
-      <span class="brand-name">{settings.siteName}</span>
+      <span class="brand-name">{site.siteName}</span>
     </a>
 
     <button class="menu-toggle" type="button" aria-expanded="false" aria-controls="main-nav" data-menu-toggle>
-      <span class="menu-toggle-label">{ru.nav.openMenu}</span>
+      <span class="menu-toggle-label">{ui.nav.openMenu}</span>
       <span class="menu-icon" aria-hidden="true"><span></span><span></span></span>
     </button>
 
-    <nav class="main-nav" id="main-nav" aria-label={ru.a11y.mainNav} data-nav>
+    <nav class="main-nav" id="main-nav" aria-label={ui.a11y.mainNav} data-nav>
       <ul class="nav-list">
         {links.map((link) => (
           <li>
-            <a class:list={['nav-link', { active: isActive(link.href) }]} href={withBase(link.href)} aria-current={isActive(link.href) ? 'page' : undefined}>
+            <a class:list={['nav-link', { active: isActive(link.href) }]} href={localizedPath(link.href, locale)} aria-current={isActive(link.href) ? 'page' : undefined}>
               {link.label}
             </a>
           </li>
         ))}
+        <li class="nav-lang"><LanguageSwitcher locale={locale} /></li>
       </ul>
     </nav>
   </div>
 </header>
 
 <script>
-  import { ru } from '../i18n/ru';
+  import { getUi, getLocaleFromLang } from '../i18n';
 
+  const ui = getUi(getLocaleFromLang(document.documentElement.lang));
   const toggle = document.querySelector<HTMLButtonElement>('[data-menu-toggle]');
   const nav = document.querySelector<HTMLElement>('[data-nav]');
   if (toggle && nav) {
@@ -53,7 +63,7 @@ function isActive(href: string): boolean {
       toggle.setAttribute('aria-expanded', String(!open));
       nav.classList.toggle('is-open', !open);
       const label = toggle.querySelector('.menu-toggle-label');
-      if (label) label.textContent = open ? ru.nav.openMenu : ru.nav.closeMenu;
+      if (label) label.textContent = open ? ui.nav.openMenu : ui.nav.closeMenu;
     });
   }
 </script>

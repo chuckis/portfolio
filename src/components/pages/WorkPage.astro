@@ -1,0 +1,124 @@
+---
+import { Image } from 'astro:assets';
+import { render } from 'astro:content';
+import type { CollectionEntry } from 'astro:content';
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import JewelViewer from '../JewelViewer.astro';
+import LocalizedBody from '../LocalizedBody.astro';
+import { getUi, localeConfig, type Locale } from '../../i18n';
+import { localizedWork, workDescription } from '../../lib/content';
+import { categoryLabel } from '../../lib/categories';
+import { localizedPath } from '../../lib/paths';
+import { slugify } from '../../lib/slug';
+import { siteConfig } from '../../site.config';
+
+interface Props {
+  work: CollectionEntry<'works'>;
+  locale: Locale;
+}
+
+const { work, locale } = Astro.props;
+const { Content } = await render(work);
+const ui = getUi(locale);
+const { title, materials, body } = localizedWork(work, locale);
+const label = categoryLabel(work.data.category, ui);
+const description = workDescription(work, locale);
+
+const workPath = localizedPath('/works/' + slugify(work.id) + '/', locale);
+const orderUrl = localizedPath('/order/', locale) + '?item=' + encodeURIComponent(title) + '&url=' + encodeURIComponent(workPath);
+
+const origin = (Astro.site ?? new URL(siteConfig.siteUrl)).origin;
+const pageUrl = new URL(workPath, Astro.site ?? siteConfig.siteUrl).toString();
+const imageUrl = new URL(work.data.cover.src, Astro.site ?? siteConfig.siteUrl).toString();
+
+const productSchema = {
+  '@context': 'https://schema.org',
+  '@type': 'CreativeWork',
+  name: title,
+  description,
+  image: imageUrl,
+  url: pageUrl,
+  datePublished: work.data.date.toISOString().slice(0, 10),
+  inLanguage: localeConfig[locale].lang,
+  material: materials,
+  genre: label,
+  author: { '@id': origin + '/#organization' },
+};
+
+const breadcrumbSchema = {
+  '@context': 'https://schema.org',
+  '@type': 'BreadcrumbList',
+  itemListElement: [
+    { '@type': 'ListItem', position: 1, name: ui.nav.home, item: origin + localizedPath('/', locale) },
+    { '@type': 'ListItem', position: 2, name: ui.home.worksTitle, item: origin + localizedPath('/', locale) + '#works-title' },
+    { '@type': 'ListItem', position: 3, name: title, item: pageUrl },
+  ],
+};
+---
+<BaseLayout title={title} description={description} image={work.data.cover.src} type="article" locale={locale} jsonLd={[productSchema, breadcrumbSchema]}>
+  <article class="work-page container">
+    <a class="back-link" href={localizedPath('/', locale)}>{ui.work.backToCatalog}</a>
+
+    <div class="work-layout">
+      <div class="work-media">
+        <div class="work-cover">
+          <Image
+            src={work.data.cover}
+            alt={title}
+            widths={[480, 720, 960, 1200]}
+            sizes="(max-width: 900px) 100vw, 58vw"
+            loading="eager"
+            fetchpriority="high"
+            decoding="async"
+            class="work-cover-image"
+          />
+        </div>
+
+        {work.data.embed && <JewelViewer embed={work.data.embed} title={title} locale={locale} />}
+
+        {work.data.gallery.length > 0 && (
+          <section class="work-gallery" aria-labelledby="gallery-title">
+            <h2 id="gallery-title" class="section-subtitle">{ui.work.gallery}</h2>
+            <div class="gallery-grid">
+              {work.data.gallery.map((img, i) => (
+                <div class="gallery-item">
+                  <Image
+                    src={img}
+                    alt={title + ' — ' + ui.work.galleryPhotoLabel + ' ' + (i + 2)}
+                    widths={[360, 600, 900]}
+                    sizes="(max-width: 640px) 100vw, 50vw"
+                    loading="lazy"
+                    decoding="async"
+                    class="gallery-image"
+                  />
+                </div>
+              ))}
+            </div>
+          </section>
+        )}
+      </div>
+
+      <div class="work-info">
+        {label && <p class="eyebrow">{label}</p>}
+        <h1 class="work-title">{title}</h1>
+
+        {materials && (
+          <dl class="work-meta">
+            <div class="meta-row">
+              <dt>{ui.work.materials}</dt>
+              <dd>{materials}</dd>
+            </div>
+          </dl>
+        )}
+
+        <div class="work-description prose">
+          {locale === 'en' && body ? <LocalizedBody text={body} /> : <Content />}
+        </div>
+
+        <div class="work-actions">
+          <a class="button button-primary" href={orderUrl}>{ui.work.orderSimilar}</a>
+        </div>
+      </div>
+    </div>
+  </article>
+</BaseLayout>

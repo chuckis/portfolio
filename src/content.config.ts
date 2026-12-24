@@ -21,7 +21,10 @@ const embedSchema = z
   })
   .transform((value) => (value ? normalizeIjewelEmbed(value) : value));
 
-// Stable keys for future i18n; legacy Russian values are accepted and normalized.
+// English fields are optional; missing values fall back to the Russian originals.
+const optionalText = z.string().trim().optional();
+
+// Stable keys for i18n; legacy Russian values are accepted and normalized.
 const categorySchema = z
   .enum([...categoryKeys, ...legacyCategoryValues])
   .transform((value) => normalizeCategoryKey(value) ?? 'other');
@@ -31,6 +34,10 @@ const works = defineCollection({
   schema: ({ image }) =>
     z.object({
       title: z.string().min(1, 'Work title is required'),
+      title_en: optionalText,
+      description_en: optionalText,
+      materials_en: optionalText,
+      body_en: optionalText,
       cover: image(),
       embed: embedSchema.optional(),
       date: z.coerce.date(),
@@ -46,9 +53,12 @@ const blog = defineCollection({
   schema: ({ image }) =>
     z.object({
       title: z.string().min(1, 'Post title is required'),
+      title_en: optionalText,
       date: z.coerce.date(),
       cover: image().optional(),
       coverAlt: z.string().optional(),
+      coverAlt_en: optionalText,
+      body_en: optionalText,
       draft: z.boolean().default(false),
     }),
 });
@@ -58,6 +68,9 @@ const pages = defineCollection({
   schema: z.object({
     title: z.string().min(1, 'Page title is required'),
     description: z.string().optional(),
+    title_en: optionalText,
+    description_en: optionalText,
+    body_en: optionalText,
   }),
 });
 

@@ -3,9 +3,9 @@ import '../styles/global.css';
 import Header from '../components/Header.astro';
 import Footer from '../components/Footer.astro';
 import { siteConfig } from '../site.config';
-import { settings } from '../lib/settings';
-import { withBase } from '../lib/paths';
-import { getUi, localeConfig, defaultLocale } from '../i18n';
+import { getSettings } from '../lib/settings';
+import { alternateUrls, withBase } from '../lib/paths';
+import { getUi, isLocale, localeConfig, defaultLocale, type Locale } from '../i18n';
 
 interface Props {
   title: string;
@@ -13,23 +13,67 @@ interface Props {
   image?: string;
   type?: 'website' | 'article';
   noindex?: boolean;
+  locale?: Locale;
+  // Дополнительные JSON-LD объекты для конкретной страницы.
+  jsonLd?: Record<string, unknown> | Record<string, unknown>[];
 }
 
 const {
   title,
-  description = settings.siteDescription,
+  description,
   image = withBase('/og-default.svg'),
   type = 'website',
   noindex = false,
+  locale = isLocale(Astro.currentLocale) ? Astro.currentLocale : defaultLocale,
+  jsonLd,
 } = Astro.props;
 
-const locale = defaultLocale;
 const ui = getUi(locale);
+const site = getSettings(locale);
 const localeMeta = localeConfig[locale];
+const pageDescription = description ?? site.siteDescription;
 
 const canonical = new URL(Astro.url.pathname, Astro.site ?? siteConfig.siteUrl);
 const ogImage = new URL(image, Astro.site ?? siteConfig.siteUrl);
-const fullTitle = title === settings.siteName ? title : title + ' — ' + settings.siteName;
+const fullTitle =
+  title === site.siteName || title.startsWith(site.siteName + ' — ')
+    ? title
+    : title + ' — ' + site.siteName;
+
+const origin = Astro.site ? Astro.site.origin : new URL(siteConfig.siteUrl).origin;
+const siteUrl = origin;
+const organizationId = siteUrl + '/#organization';
+const websiteId = siteUrl + '/#website';
+const alternates = noindex ? [] : alternateUrls(Astro.url.pathname, Astro.site ?? siteConfig.siteUrl);
+const xDefault = alternates.find((item) => item.locale === defaultLocale)?.url;
+
+const baseSchema: Record<string, unknown>[] = [
+  {
+    '@context': 'https://schema.org',
+    '@type': 'ProfessionalService',
+    '@id': organizationId,
+    name: site.siteName,
+    description: site.siteDescription,
+    url: siteUrl + withBase('/'),
+    image: new URL(withBase('/og-default.svg'), Astro.site ?? siteConfig.siteUrl).toString(),
+    areaServed: 'RU',
+    serviceType: ui.home.seoServiceType,
+    inLanguage: localeMeta.lang,
+  },
+  {
+    '@context': 'https://schema.org',
+    '@type': 'WebSite',
+    '@id': websiteId,
+    url: siteUrl + withBase('/'),
+    name: site.siteName,
+    description: site.siteDescription,
+    inLanguage: localeMeta.lang,
+    publisher: { '@id': organizationId },
+  },
+];
+
+const extra = jsonLd ? (Array.isArray(jsonLd) ? jsonLd : [jsonLd]) : [];
+const structuredData = [...baseSchema, ...extra];
 ---
 <!doctype html>
 <html lang={localeMeta.lang}>
@@ -38,30 +82,39 @@ const fullTitle = title === settings.siteName ? title : title + ' — ' + settin
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <link rel="icon" type="image/svg+xml" href={withBase('/favicon.svg')} />
     <link rel="canonical" href={canonical} />
+    {alternates.map((alt) => (
+      <link rel="alternate" hreflang={alt.lang} href={alt.url} />
+    ))}
+    {xDefault && <link rel="alternate" hreflang="x-default" href={xDefault} />}
     <meta name="generator" content={Astro.generator} />
     <title>{fullTitle}</title>
-    <meta name="description" content={description} />
+    <meta name="description" content={pageDescription} />
     {noindex && <meta name="robots" content="noindex,nofollow" />}
     <meta property="og:type" content={type} />
     <meta property="og:locale" content={localeMeta.ogLocale} />
-    <meta property="og:site_name" content={settings.siteName} />
+    <meta property="og:site_name" content={site.siteName} />
     <meta property="og:title" content={fullTitle} />
-    <meta property="og:description" content={description} />
+    <meta property="og:description" content={pageDescription} />
     <meta property="og:url" content={canonical} />
     <meta property="og:image" content={ogImage} />
+    <meta property="og:image:alt" content={title} />
     <meta name="twitter:card" content="summary_large_image" />
     <meta name="twitter:title" content={fullTitle} />
-    <meta name="twitter:description" content={description} />
+    <meta name="twitter:description" content={pageDescription} />
     <meta name="twitter:image" content={ogImage} />
+    <meta name="twitter:image:alt" content={title} />
     <meta name="theme-color" content="#f7f4f0" media="(prefers-color-scheme: light)" />
     <meta name="theme-color" content="#1a1816" media="(prefers-color-scheme: dark)" />
+    {structuredData.map((item) => (
+      <script type="application/ld+json" set:html={JSON.stringify(item)} />
+    ))}
   </head>
   <body>
     <a class="skip-link" href="#main-content">{ui.a11y.skipToContent}</a>
-    <Header />
+    <Header locale={locale} />
     <main id="main-content" class="main">
       <slot />
     </main>
-    <Footer />
+    <Footer locale={locale} />
   </body>
 </html>

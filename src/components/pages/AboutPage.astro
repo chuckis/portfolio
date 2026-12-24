@@ -1,0 +1,34 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import LocalizedBody from '../LocalizedBody.astro';
+import { getEntry, render } from 'astro:content';
+import { getUi, type Locale } from '../../i18n';
+import { aboutHasPlaceholder, localizedAbout } from '../../lib/content';
+import { getSettings } from '../../lib/settings';
+
+interface Props {
+  locale: Locale;
+}
+
+const { locale } = Astro.props;
+const ui = getUi(locale);
+const site = getSettings(locale);
+const page = await getEntry('pages', 'about');
+if (!page) {
+  throw new Error('Не найден контент страницы «О мастере» (src/content/pages/about.md).');
+}
+const { Content } = await render(page);
+const about = localizedAbout(page, locale);
+const title = (locale === 'en' ? page.data.title_en || ui.about.title : about.title) || ui.about.title;
+const description = about.description || site.siteDescription;
+const hasPlaceholder = aboutHasPlaceholder(page);
+---
+<BaseLayout title={title} description={description} noindex={hasPlaceholder} locale={locale}>
+  <section class="page-hero container narrow">
+    <p class="eyebrow">{site.siteName}</p>
+    <h1 class="page-title">{title}</h1>
+  </section>
+  <section class="container narrow prose page-prose">
+    {locale === 'en' && about.body ? <LocalizedBody text={about.body} /> : <Content />}
+  </section>
+</BaseLayout>

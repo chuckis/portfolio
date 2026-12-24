@@ -1,0 +1,14 @@
+---
+import WorkPage from '../../../components/pages/WorkPage.astro';
+import type { CollectionEntry } from 'astro:content';
+import { workStaticPaths } from '../../../lib/content';
+
+export const getStaticPaths = workStaticPaths;
+
+interface Props {
+  work: CollectionEntry<'works'>;
+}
+
+const { work } = Astro.props;
+---
+<WorkPage work={work} locale="en" />

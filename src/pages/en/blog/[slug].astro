@@ -1,0 +1,14 @@
+---
+import BlogPostPage from '../../../components/pages/BlogPostPage.astro';
+import type { CollectionEntry } from 'astro:content';
+import { postStaticPaths } from '../../../lib/content';
+
+export const getStaticPaths = postStaticPaths;
+
+interface Props {
+  post: CollectionEntry<'blog'>;
+}
+
+const { post } = Astro.props;
+---
+<BlogPostPage post={post} locale="en" />

@@ -20,6 +20,11 @@ content:
         label: "Название"
         type: string
         required: true
+      - name: title_en
+        label: "Название (EN)"
+        type: string
+        required: false
+        description: "Необязательно: если пусто, на английской версии показывается русское название."
       - name: cover
         label: "Главное фото"
         type: image
@@ -53,6 +58,11 @@ content:
         type: string
         required: false
         description: "Например: серебро 925, топаз"
+      - name: materials_en
+        label: "Материалы (EN)"
+        type: string
+        required: false
+        description: "Например: sterling silver, topaz. Если пусто — русский вариант."
       - name: gallery
         label: "Галерея (дополнительные фото)"
         type: image
@@ -67,6 +77,16 @@ content:
       - name: body
         label: "Описание"
         type: rich-text
+      - name: body_en
+        label: "Описание (EN)"
+        type: text
+        required: false
+        description: "Английский текст; абзацы разделяйте пустой строкой. Если пусто — русское описание."
+      - name: description_en
+        label: "SEO-описание (EN)"
+        type: text
+        required: false
+        description: "Необязательно: для <meta description> и JSON-LD на /en/. Если пусто — формируется автоматически."
 
   - name: blog
     label: "Блог"
@@ -85,6 +105,11 @@ content:
         label: "Заголовок"
         type: string
         required: true
+      - name: title_en
+        label: "Заголовок (EN)"
+        type: string
+        required: false
+        description: "Если пусто, на /en/ показывается русский заголовок."
       - name: date
         label: "Дата"
         type: date
@@ -101,6 +126,10 @@ content:
         label: "Описание обложки (alt)"
         type: string
         required: false
+      - name: coverAlt_en
+        label: "Описание обложки (alt, EN)"
+        type: string
+        required: false
       - name: draft
         label: "Черновик (не публиковать)"
         type: boolean
@@ -108,6 +137,11 @@ content:
       - name: body
         label: "Текст записи"
         type: rich-text
+      - name: body_en
+        label: "Текст записи (EN)"
+        type: text
+        required: false
+        description: "Английский текст; абзацы разделяйте пустой строкой. Если пусто — русский текст."
 
   - name: about
     label: "Страница «О мастере»"
@@ -118,13 +152,26 @@ content:
         label: "Заголовок страницы"
         type: string
         required: true
+      - name: title_en
+        label: "Заголовок страницы (EN)"
+        type: string
+        required: false
       - name: description
         label: "SEO-описание (коротко)"
+        type: text
+        required: false
+      - name: description_en
+        label: "SEO-описание (EN)"
         type: text
         required: false
       - name: body
         label: "Текст о мастере"
         type: rich-text
+      - name: body_en
+        label: "Текст о мастере (EN)"
+        type: text
+        required: false
+        description: "Английский текст; абзацы разделяйте пустой строкой. Если пусто — русский текст."
 
   - name: site_settings
     label: "Настройки сайта"
@@ -135,36 +182,72 @@ content:
         label: "Название мастерской / сайта"
         type: string
         required: true
+      - name: siteName_en
+        label: "Название мастерской / сайта (EN)"
+        type: string
+        required: false
       - name: siteDescription
         label: "Описание сайта (для SEO)"
         type: text
         required: true
+      - name: siteDescription_en
+        label: "Описание сайта (EN, для SEO)"
+        type: text
+        required: false
       - name: authorName
         label: "Имя мастера"
         type: string
         required: true
+      - name: authorName_en
+        label: "Имя мастера (EN)"
+        type: string
+        required: false
       - name: authorRole
         label: "Роль / подпись (например: Ювелир)"
+        type: string
+        required: false
+      - name: authorRole_en
+        label: "Роль / подпись (EN)"
         type: string
         required: false
       - name: contactHint
         label: "Контакт для связи (подсказка)"
         type: string
         required: false
+      - name: contactHint_en
+        label: "Контакт для связи (EN)"
+        type: string
+        required: false
       - name: heroTitle
         label: "Заголовок на главной"
+        type: string
+        required: true
+      - name: heroTitle_en
+        label: "Заголовок на главной (EN)"
         type: string
         required: true
       - name: heroText
         label: "Текст на главной (пара строк о себе)"
         type: text
         required: true
+      - name: heroText_en
+        label: "Текст на главной (EN)"
+        type: text
+        required: false
       - name: aboutLead
         label: "Короткое вступление (доп.)"
         type: text
         required: false
+      - name: aboutLead_en
+        label: "Короткое вступление (EN)"
+        type: text
+        required: false
       - name: footerNote
         label: "Подпись в подвале"
+        type: string
+        required: false
+      - name: footerNote_en
+        label: "Подпись в подвале (EN)"
         type: string
         required: false
       - name: blogEnabled

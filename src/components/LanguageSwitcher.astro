@@ -1,0 +1,26 @@
+---
+import { locales, localeConfig, getUi, type Locale } from '../i18n';
+import { localizedPath, stripLocale } from '../lib/paths';
+
+interface Props {
+  locale: Locale;
+}
+
+const { locale } = Astro.props;
+const ui = getUi(locale);
+const { path } = stripLocale(Astro.url.pathname);
+const shortLabels: Record<Locale, string> = { ru: 'RU', en: 'EN' };
+---
+<div class="lang-switch" aria-label={ui.a11y.language}>
+  {locales.map((target) => (
+    <a
+      href={localizedPath(path, target)}
+      class:list={['lang-link', { active: target === locale }]}
+      hreflang={localeConfig[target].lang}
+      aria-current={target === locale ? 'true' : undefined}
+      aria-label={ui.a11y.switchLanguage + ': ' + localeConfig[target].label}
+    >
+      {shortLabels[target]}
+    </a>
+  ))}
+</div>

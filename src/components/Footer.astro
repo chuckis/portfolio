@@ -1,31 +1,40 @@
 ---
-import { settings } from '../lib/settings';
-import { withBase } from '../lib/paths';
-import { ru } from '../i18n/ru';
+import { getUi, type Locale } from '../i18n';
+import { getSettings } from '../lib/settings';
+import { localizedPath } from '../lib/paths';
+import LanguageSwitcher from './LanguageSwitcher.astro';
 
+interface Props {
+  locale: Locale;
+}
+
+const { locale } = Astro.props;
+const ui = getUi(locale);
+const site = getSettings(locale);
 const year = new Date().getFullYear();
 const links = [
-  { href: '/', label: ru.nav.home },
-  { href: '/about/', label: ru.nav.about },
-  { href: '/order/', label: ru.nav.order },
-  ...(settings.blogEnabled ? [{ href: '/blog/', label: ru.nav.blog }] : []),
+  { href: '/', label: ui.nav.home },
+  { href: '/about/', label: ui.nav.about },
+  { href: '/order/', label: ui.nav.order },
+  ...(site.blogEnabled ? [{ href: '/blog/', label: ui.nav.blog }] : []),
 ];
 ---
 <footer class="site-footer">
   <div class="container footer-inner">
     <div class="footer-brand">
-      <p class="footer-name">{settings.siteName}</p>
-      <p class="footer-note muted">{settings.footerNote || ru.footer.madeWith}</p>
+      <p class="footer-name">{site.siteName}</p>
+      <p class="footer-note muted">{site.footerNote || ui.footer.madeWith}</p>
     </div>
-    <nav aria-label="Ссылки в подвале">
+    <nav aria-label={ui.a11y.footerNav}>
       <ul class="footer-links">
         {links.map((link) => (
-          <li><a class="footer-link" href={withBase(link.href)}>{link.label}</a></li>
+          <li><a class="footer-link" href={localizedPath(link.href, locale)}>{link.label}</a></li>
         ))}
+        <li><LanguageSwitcher locale={locale} /></li>
       </ul>
     </nav>
   </div>
   <div class="container footer-bottom">
-    <p class="muted small">© {year} {settings.authorName}. {ru.footer.rights}</p>
+    <p class="muted small">© {year} {site.authorName}. {ui.footer.rights}</p>
   </div>
 </footer>

@@ -9,6 +9,8 @@
   },
   home: {
     title: 'Ювелирные изделия',
+    seoTitle: '3D-моделирование ювелирных изделий на заказ',
+    seoServiceType: '3D-моделирование ювелирных изделий',
     heroEyebrow: 'Авторская ювелирная мастерская',
     worksTitle: 'Изделия',
     worksEmpty: 'Пока нет опубликованных изделий.',
@@ -21,17 +23,23 @@
     view3d: 'Смотреть в 3D',
     hide3d: 'Скрыть 3D',
     viewerTitle: '3D-просмотр изделия',
+    viewerNote: '3D-модель загрузится только после нажатия кнопки.',
     gallery: 'Фотографии',
+    galleryPhotoLabel: 'фото',
     backToCatalog: '← Все изделия',
     description: 'Описание',
+    seoWithMaterials: '3D-модель ювелирного изделия',
+    seoDefault: '3D-модель ювелирного изделия',
   },
   order: {
     title: 'Заказ',
     subtitle: 'Оставьте заявку, и я свяжусь с вами, чтобы обсудить детали.',
+    subject: 'Новая заявка с сайта-портфолио',
     nameLabel: 'Имя',
     namePlaceholder: 'Как к вам обращаться',
     contactLabel: 'Контакт',
     contactPlaceholder: 'Email, телефон или мессенджер',
+    contactHint: 'Укажите email, телефон или ник в мессенджере — как вам удобнее.',
     messageLabel: 'Комментарий',
     messagePlaceholder: 'Опишите, какое изделие хотите: размер, материал, пожелания',
     itemLabel: 'Интересующее изделие',
@@ -47,6 +55,7 @@
   },
   blog: {
     title: 'Блог',
+    description: 'Заметки о 3D-моделировании ювелирных изделий',
     empty: 'Записей пока нет.',
     disabled: 'Раздел блога сейчас выключен.',
     readMore: 'Читать',
@@ -63,7 +72,10 @@
   a11y: {
     skipToContent: 'Перейти к содержимому',
     mainNav: 'Основная навигация',
+    footerNav: 'Ссылки в подвале',
     social: 'Контакты',
+    language: 'Выбор языка',
+    switchLanguage: 'Переключить язык',
   },
   categories: {
     rings: 'Кольца',
@@ -72,6 +84,6 @@
     bracelets: 'Браслеты',
     other: 'Другое',
   },
-} as const;
+};
 
-export type Ru = typeof ru;
+export type Ru = { [K in keyof typeof ru]: { [P in keyof (typeof ru)[K]]: string } };

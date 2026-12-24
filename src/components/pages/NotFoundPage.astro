@@ -1,0 +1,20 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import { getUi, type Locale } from '../../i18n';
+import { localizedPath } from '../../lib/paths';
+
+interface Props {
+  locale: Locale;
+}
+
+const { locale } = Astro.props;
+const ui = getUi(locale);
+---
+<BaseLayout title={ui.notFound.title} description={ui.notFound.text} noindex={true} locale={locale}>
+  <section class="container not-found">
+    <p class="eyebrow">404</p>
+    <h1 class="page-title">{ui.notFound.title}</h1>
+    <p class="page-lead">{ui.notFound.text}</p>
+    <p><a class="button button-primary" href={localizedPath('/', locale)}>{ui.notFound.home}</a></p>
+  </section>
+</BaseLayout>

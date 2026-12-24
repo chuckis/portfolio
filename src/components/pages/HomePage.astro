@@ -1,0 +1,41 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import WorkCard from '../WorkCard.astro';
+import { getUi, type Locale } from '../../i18n';
+import { getPublishedWorks } from '../../lib/content';
+import { getSettings } from '../../lib/settings';
+
+interface Props {
+  locale: Locale;
+}
+
+const { locale } = Astro.props;
+const ui = getUi(locale);
+const site = getSettings(locale);
+const works = await getPublishedWorks();
+const pageTitle = site.siteName + ' — ' + ui.home.seoTitle;
+---
+<BaseLayout title={pageTitle} description={site.siteDescription} image={works[0]?.data.cover.src} locale={locale}>
+  <section class="hero container">
+    <p class="eyebrow">{ui.home.heroEyebrow}</p>
+    <h1 class="hero-title">{site.heroTitle}</h1>
+    <p class="hero-text">{site.heroText}</p>
+    <p class="hero-author">{site.authorName}{site.authorRole ? <span class="hero-role"> · {site.authorRole}</span> : null}</p>
+  </section>
+
+  <section class="section container" aria-labelledby="works-title">
+    <div class="section-head">
+      <h2 id="works-title">{ui.home.worksTitle}</h2>
+      <span class="section-count">{works.length}</span>
+    </div>
+    {works.length === 0 ? (
+      <p class="muted">{ui.home.worksEmpty}</p>
+    ) : (
+      <div class="works-grid">
+        {works.map((work) => (
+          <WorkCard work={work} locale={locale} />
+        ))}
+      </div>
+    )}
+  </section>
+</BaseLayout>

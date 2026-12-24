@@ -1,25 +1,28 @@
 ---
 import { Image } from 'astro:assets';
 import type { CollectionEntry } from 'astro:content';
-import { getUi } from '../i18n';
+import { getUi, type Locale } from '../i18n';
+import { localizedWork } from '../lib/content';
 import { categoryLabel } from '../lib/categories';
-import { withBase } from '../lib/paths';
+import { localizedPath } from '../lib/paths';
 import { slugify } from '../lib/slug';
 
 interface Props {
   work: CollectionEntry<'works'>;
+  locale: Locale;
 }
 
-const { work } = Astro.props;
-const ui = getUi();
+const { work, locale } = Astro.props;
+const ui = getUi(locale);
+const { title, materials } = localizedWork(work, locale);
 const label = categoryLabel(work.data.category, ui);
 ---
 <article class="work-card">
-  <a class="work-card-link" href={withBase(`/works/${slugify(work.id)}/`)}>
+  <a class="work-card-link" href={localizedPath(`/works/${slugify(work.id)}/`, locale)}>
     <div class="work-card-media">
       <Image
         src={work.data.cover}
-        alt={work.data.title}
+        alt={title}
         widths={[360, 540, 720, 960]}
         sizes="(max-width: 640px) 100vw, (max-width: 1100px) 50vw, 33vw"
         loading="lazy"
@@ -29,8 +32,8 @@ const label = categoryLabel(work.data.category, ui);
     </div>
     <div class="work-card-body">
       {label && <p class="work-card-category">{label}</p>}
-      <h3 class="work-card-title">{work.data.title}</h3>
-      {work.data.materials && <p class="work-card-materials">{work.data.materials}</p>}
+      <h3 class="work-card-title">{title}</h3>
+      {materials && <p class="work-card-materials">{materials}</p>}
     </div>
   </a>
 </article>

@@ -1,0 +1,25 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import OrderForm from '../OrderForm.astro';
+import { getUi, type Locale } from '../../i18n';
+import { getSettings } from '../../lib/settings';
+
+interface Props {
+  locale: Locale;
+}
+
+const { locale } = Astro.props;
+const ui = getUi(locale);
+const site = getSettings(locale);
+const description = ui.order.subtitle + ' ' + site.siteName + '.';
+---
+<BaseLayout title={ui.order.title} description={description} noindex={true} locale={locale}>
+  <section class="page-hero container narrow">
+    <p class="eyebrow">{site.siteName}</p>
+    <h1 class="page-title">{ui.order.title}</h1>
+    <p class="page-lead">{ui.order.subtitle}</p>
+  </section>
+  <section class="container narrow">
+    <OrderForm locale={locale} />
+  </section>
+</BaseLayout>

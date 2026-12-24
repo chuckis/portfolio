@@ -1,0 +1,17 @@
+---
+interface Props {
+  text?: string;
+}
+
+const { text = '' } = Astro.props;
+const escapeHtml = (value: string) =>
+  value.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+
+// Плоский текст с абзацами через пустую строку и поддержкой **жирного**.
+const paragraphs = text
+  .trim()
+  .split(/\n\s*\n/)
+  .filter(Boolean)
+  .map((paragraph) => escapeHtml(paragraph).replace(/\*\*(.+?)\*\*/g, '<strong>$1</strong>'));
+---
+{paragraphs.map((paragraph) => <p set:html={paragraph} />)}

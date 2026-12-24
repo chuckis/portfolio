@@ -1,23 +1,4 @@
 ---
-import BaseLayout from '../layouts/BaseLayout.astro';
-import { getEntry, render } from 'astro:content';
-import { settings } from '../lib/settings';
-import { ru } from '../i18n/ru';
-
-const page = await getEntry('pages', 'about');
-if (!page) {
-  throw new Error('Не найден контент страницы «О мастере» (src/content/pages/about.md).');
-}
-const { Content } = await render(page);
-const title = page.data.title || ru.about.title;
-const description = page.data.description || settings.siteDescription;
+import AboutPage from '../components/pages/AboutPage.astro';
 ---
-<BaseLayout title={title} description={description}>
-  <section class="page-hero container narrow">
-    <p class="eyebrow">{settings.siteName}</p>
-    <h1 class="page-title">{title}</h1>
-  </section>
-  <section class="container narrow prose page-prose">
-    <Content />
-  </section>
-</BaseLayout>
+<AboutPage locale="ru" />

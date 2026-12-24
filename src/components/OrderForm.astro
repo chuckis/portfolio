@@ -1,49 +1,59 @@
 ---
 import { siteConfig } from '../site.config';
-import { settings } from '../lib/settings';
-import { ru } from '../i18n/ru';
+import { getUi, type Locale } from '../i18n';
+import { getSettings } from '../lib/settings';
+
+interface Props {
+  locale: Locale;
+}
+
+const { locale } = Astro.props;
+const ui = getUi(locale);
+const site = getSettings(locale);
 ---
 <form class="order-form" id="order-form" data-endpoint={siteConfig.formEndpoint} data-key={siteConfig.web3formsAccessKey} novalidate>
   {!siteConfig.formEndpoint.includes('formspree.io') && (
     <input type="hidden" name="access_key" value={siteConfig.web3formsAccessKey} />
   )}
-  <input type="hidden" name="subject" value="Новая заявка с сайта-портфолио" />
-  <input type="hidden" name="from_name" value={settings.siteName} />
+  <input type="hidden" name="subject" value={ui.order.subject} />
+  <input type="hidden" name="language" value={locale} />
+  <input type="hidden" name="from_name" value={site.siteName} />
   <input type="checkbox" name="botcheck" class="hp-field" tabindex="-1" autocomplete="off" aria-hidden="true" />
 
   <div class="field" data-item-field hidden>
-    <label class="label" for="item">{ru.order.itemLabel}</label>
+    <label class="label" for="item">{ui.order.itemLabel}</label>
     <input class="input" id="item" name="item" type="text" readonly />
   </div>
 
   <div class="field">
-    <label class="label" for="name">{ru.order.nameLabel} <span class="req" aria-hidden="true">*</span></label>
-    <input class="input" id="name" name="name" type="text" autocomplete="name" required placeholder={ru.order.namePlaceholder} />
+    <label class="label" for="name">{ui.order.nameLabel} <span class="req" aria-hidden="true">*</span></label>
+    <input class="input" id="name" name="name" type="text" autocomplete="name" required placeholder={ui.order.namePlaceholder} />
   </div>
 
   <div class="field">
-    <label class="label" for="contact">{ru.order.contactLabel} <span class="req" aria-hidden="true">*</span></label>
-    <input class="input" id="contact" name="contact" type="text" autocomplete="email" required placeholder={ru.order.contactPlaceholder} />
-    <p class="field-hint muted small">Укажите email, телефон или ник в мессенджере — как вам удобнее.</p>
+    <label class="label" for="contact">{ui.order.contactLabel} <span class="req" aria-hidden="true">*</span></label>
+    <input class="input" id="contact" name="contact" type="text" autocomplete="email" required placeholder={ui.order.contactPlaceholder} />
+    <p class="field-hint muted small">{ui.order.contactHint}</p>
   </div>
 
   <div class="field">
-    <label class="label" for="message">{ru.order.messageLabel}</label>
-    <textarea class="input input-textarea" id="message" name="message" rows="6" placeholder={ru.order.messagePlaceholder}></textarea>
+    <label class="label" for="message">{ui.order.messageLabel}</label>
+    <textarea class="input input-textarea" id="message" name="message" rows="6" placeholder={ui.order.messagePlaceholder}></textarea>
   </div>
 
   <p class="form-status" id="form-status" role="status" aria-live="polite"></p>
 
   <div class="form-actions">
     <button class="button button-primary" type="submit" id="submit-btn">
-      <span data-submit-label>{ru.order.submit}</span>
+      <span data-submit-label>{ui.order.submit}</span>
     </button>
   </div>
 </form>
 
 <script>
-  import { ru } from '../i18n/ru';
+  import { getUi, getLocaleFromLang } from '../i18n';
 
+  const ui = getUi(getLocaleFromLang(document.documentElement.lang));
   const form = document.getElementById('order-form') as HTMLFormElement | null;
   const status = document.getElementById('form-status') as HTMLParagraphElement | null;
   const submitBtn = document.getElementById('submit-btn') as HTMLButtonElement | null;
@@ -79,13 +89,13 @@ import { ru } from '../i18n/ru';
     const endpoint = form.dataset.endpoint || 'https://api.web3forms.com/submit';
     const key = form.dataset.key || '';
     if (key.includes('ЗАМЕНИТЕ') || (endpoint.includes('web3forms.com') && !key)) {
-      setStatus(ru.order.configError, 'error');
+      setStatus(ui.order.configError, 'error');
       return;
     }
 
     submitBtn.disabled = true;
-    if (submitLabel) submitLabel.textContent = ru.order.sending;
-    setStatus(ru.order.sending, 'loading');
+    if (submitLabel) submitLabel.textContent = ui.order.sending;
+    setStatus(ui.order.sending, 'loading');
 
     try {
       const formData = new FormData(form);
@@ -102,16 +112,16 @@ import { ru } from '../i18n/ru';
           itemInput.value = urlText ? (item + ' — ' + urlText) : item;
           itemField.hidden = false;
         }
-        setStatus(ru.order.success, 'success');
+        setStatus(ui.order.success, 'success');
       } else {
-        const msg = (result && typeof result.message === 'string' && result.message) ? result.message : ru.order.error;
+        const msg = (result && typeof result.message === 'string' && result.message) ? result.message : ui.order.error;
         setStatus(msg, 'error');
       }
     } catch {
-      setStatus(ru.order.error, 'error');
+      setStatus(ui.order.error, 'error');
     } finally {
       submitBtn.disabled = false;
-      if (submitLabel) submitLabel.textContent = ru.order.submit;
+      if (submitLabel) submitLabel.textContent = ui.order.submit;
     }
   });
 </script>
