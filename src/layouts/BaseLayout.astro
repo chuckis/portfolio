@@ -36,9 +36,9 @@ const pageDescription = description ?? site.siteDescription;
 const canonical = new URL(Astro.url.pathname, Astro.site ?? siteConfig.siteUrl);
 const ogImage = new URL(image, Astro.site ?? siteConfig.siteUrl);
 const fullTitle =
-  title === site.siteName || title.startsWith(site.siteName + ' — ')
+  title === site.siteName || title.startsWith(site.siteName + ' - ')
     ? title
-    : title + ' — ' + site.siteName;
+    : title + ' - ' + site.siteName;
 
 const origin = Astro.site ? Astro.site.origin : new URL(siteConfig.siteUrl).origin;
 const siteUrl = origin;

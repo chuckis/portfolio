@@ -39,7 +39,7 @@
     namePlaceholder: 'Как к вам обращаться',
     contactLabel: 'Контакт',
     contactPlaceholder: 'Email, телефон или мессенджер',
-    contactHint: 'Укажите email, телефон или ник в мессенджере — как вам удобнее.',
+    contactHint: 'Укажите email, телефон или ник в мессенджере - как вам удобнее.',
     messageLabel: 'Комментарий',
     messagePlaceholder: 'Опишите, какое изделие хотите: размер, материал, пожелания',
     itemLabel: 'Интересующее изделие',

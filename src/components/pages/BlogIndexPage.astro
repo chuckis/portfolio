@@ -15,7 +15,7 @@ const ui = getUi(locale);
 const site = getSettings(locale);
 const enabled = site.blogEnabled;
 const posts = await getPublishedPosts();
-const description = ui.blog.description + ' — ' + site.siteName + '.';
+const description = ui.blog.description + ' - ' + site.siteName + '.';
 ---
 <BaseLayout title={ui.blog.title} description={description} noindex={!enabled || posts.length === 0} locale={locale}>
   <section class="page-hero container narrow">

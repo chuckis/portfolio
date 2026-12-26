@@ -41,7 +41,7 @@ export const en: Ru = {
     namePlaceholder: 'What should I call you?',
     contactLabel: 'Contact',
     contactPlaceholder: 'Email, phone, or messenger',
-    contactHint: 'Leave an email, phone number, or messenger handle — whichever suits you.',
+    contactHint: 'Leave an email, phone number, or messenger handle - whichever suits you.',
     messageLabel: 'Message',
     messagePlaceholder: 'Describe the piece you have in mind: size, materials, preferences',
     itemLabel: 'Piece of interest',

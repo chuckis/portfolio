@@ -43,7 +43,7 @@ export function workDescription(work: Work, locale: Locale): string {
   if (locale === 'en' && work.data.description_en) return work.data.description_en;
   const { title, materials } = localizedWork(work, locale);
   if (materials) return title + '. ' + materials + '. ' + ui.work.seoWithMaterials + '.';
-  return title + ' — ' + ui.work.seoDefault + '. ' + getSettings(locale).siteName + '.';
+  return title + ' - ' + ui.work.seoDefault + '. ' + getSettings(locale).siteName + '.';
 }
 
 export function localizedPost(post: Post, locale: Locale) {
@@ -56,7 +56,7 @@ export function localizedPost(post: Post, locale: Locale) {
 }
 
 export function postDescription(post: Post, locale: Locale): string {
-  return localizedPost(post, locale).title + ' — ' + getUi(locale).blog.description + '.';
+  return localizedPost(post, locale).title + ' - ' + getUi(locale).blog.description + '.';
 }
 
 export function localizedAbout(page: AboutEntry, locale: Locale) {

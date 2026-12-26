@@ -13,7 +13,7 @@ const { locale } = Astro.props;
 const ui = getUi(locale);
 const site = getSettings(locale);
 const works = await getPublishedWorks();
-const pageTitle = site.siteName + ' — ' + ui.home.seoTitle;
+const pageTitle = site.siteName + ' - ' + ui.home.seoTitle;
 ---
 <BaseLayout title={pageTitle} description={site.siteDescription} image={works[0]?.data.cover.src} locale={locale}>
   <section class="hero container">

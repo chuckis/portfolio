@@ -73,7 +73,7 @@ const site = getSettings(locale);
   const url = params.get('url');
   if (item && itemInput && itemField) {
     const urlText = url ? (window.location.origin + url) : '';
-    itemInput.value = urlText ? (item + ' — ' + urlText) : item;
+    itemInput.value = urlText ? (item + ' - ' + urlText) : item;
     itemField.hidden = false;
   }
 
@@ -109,7 +109,7 @@ const site = getSettings(locale);
         form.reset();
         if (itemInput && item && itemField) {
           const urlText = url ? (window.location.origin + url) : '';
-          itemInput.value = urlText ? (item + ' — ' + urlText) : item;
+          itemInput.value = urlText ? (item + ' - ' + urlText) : item;
           itemField.hidden = false;
         }
         setStatus(ui.order.success, 'success');
